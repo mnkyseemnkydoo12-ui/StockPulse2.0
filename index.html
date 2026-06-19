@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>StockPulse - Premium Mobile Stock Tracker</title>
+  <!-- Tailwind CSS v4 CDN -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- PWA Manifest & iOS Standalone UI Support -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0d1321">
+  <link rel="apple-touch-icon" href="https://img.icons8.com/nolan/256/trending-up.png">
+  <!-- Meta for SEO -->
+  <meta name="description" content="StockPulse is a premium mobile-first stock tracking dashboard and portfolio simulator featuring real-time market ticks, watchlists, interactive charts, and virtual trading.">
+</head>
+<body class="bg-[#0b0f19] text-[#f3f4f6] flex items-center justify-center min-h-screen">
+
+  <!-- Mobile phone shell mock (for desktop viewport centering) -->
+  <div class="phone-frame flex flex-col w-full h-full bg-[#0d1321]">
+    <!-- iPhone-style notch on desktop -->
+    <div class="phone-notch"></div>
+
+    <!-- MAIN INTERFACE -->
+    <div class="flex-1 flex flex-col overflow-hidden pb-[76px]">
+      
+      <!-- SCREEN: DASHBOARD -->
+      <section id="screen-dashboard" class="flex-1 flex flex-col overflow-y-auto notch-padding px-4 pb-6 space-y-5 custom-scrollbar">
+        <!-- Dashboard Header -->
+        <div class="flex items-center justify-between mt-2">
+          <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-400 flex items-center justify-center shadow-md">
+              <i data-lucide="trending-up" class="w-4 h-4 text-white"></i>
+            </div>
+            <h1 class="text-xl font-extrabold font-display text-white tracking-wide">StockPulse</h1>
+          </div>
+          <!-- Profile Badge -->
+          <div class="flex items-center space-x-2">
+            <button id="btn-open-settings" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:border-gray-700 transition" title="API Settings">
+              <i data-lucide="settings" class="w-4 h-4 text-gray-300"></i>
+            </button>
+            <button class="relative p-2 rounded-xl bg-gray-900 border border-gray-800 hover:border-gray-700 transition" onclick="showToast('No new notifications')">
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
+              <i data-lucide="bell" class="w-4 h-4 text-gray-300"></i>
+            </button>
+            <div class="w-8 h-8 rounded-full border border-indigo-500/30 overflow-hidden shadow-inner">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="avatar" class="w-full h-full object-cover">
+            </div>
+          </div>
+        </div>
+
+        <!-- Virtual Portfolio Card -->
+        <div class="relative overflow-hidden bg-gradient-to-tr from-indigo-950 via-slate-900 to-indigo-900 border border-indigo-500/20 rounded-3xl p-5 shadow-xl glow-indigo">
+          <div class="absolute -right-4 -bottom-4 w-28 h-28 bg-indigo-500/10 rounded-full blur-2xl"></div>
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-indigo-300 font-medium tracking-wider uppercase">Net Portfolio Value</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-[10px] text-indigo-400 font-bold border border-indigo-500/30">Mock Account</span>
+          </div>
+          <div class="text-3xl font-extrabold font-display text-white mt-1.5" id="dash-portfolio-val">$10,000.00</div>
+          <div class="flex items-center space-x-1.5 mt-1">
+            <div class="text-emerald-400 text-xs font-semibold" id="dash-portfolio-gain">+$0.00 (0.00%)</div>
+            <span class="text-[10px] text-gray-500">Today</span>
+          </div>
+          <!-- Quick stats inside card -->
+          <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-indigo-500/10">
+            <div>
+              <div class="text-[10px] text-indigo-300 uppercase font-medium">Market Index</div>
+              <div class="text-xs font-bold text-white mt-0.5">S&P 500 & Nasdaq</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-indigo-300 uppercase font-medium">Virtual Fund</div>
+              <div class="text-xs font-bold text-white mt-0.5">Active Simulator</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Major Market indices ticker bar -->
+        <div class="flex space-x-3 overflow-x-auto no-scrollbar py-1">
+          <!-- SPY -->
+          <div class="flex-shrink-0 flex items-center space-x-3 bg-gray-900/60 border border-gray-800 p-3 rounded-2xl w-38">
+            <div class="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-pulse"></div>
+            <div>
+              <div class="text-[10px] font-bold text-gray-400">S&P 500 ETF</div>
+              <div class="font-bold text-xs text-white" id="spy-index-price">$512.85</div>
+              <div class="text-xs font-medium" id="spy-index-change">0.00%</div>
+            </div>
+          </div>
+          <!-- QQQ -->
+          <div class="flex-shrink-0 flex items-center space-x-3 bg-gray-900/60 border border-gray-800 p-3 rounded-2xl w-38">
+            <div class="w-2.5 h-2.5 rounded-full bg-violet-500"></div>
+            <div>
+              <div class="text-[10px] font-bold text-gray-400">Nasdaq ETF</div>
+              <div class="font-bold text-xs text-white" id="qqq-index-price">$438.20</div>
+              <div class="text-xs font-medium" id="qqq-index-change">0.00%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hot Market Mover Section -->
+        <div>
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="font-bold text-white text-sm font-display tracking-wide flex items-center">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-400 mr-1.5 fill-amber-400/20"></i> Market Movers
+            </h2>
+            <span class="text-[10px] text-gray-500">Swipe</span>
+          </div>
+          <div class="flex space-x-3 overflow-x-auto no-scrollbar py-1.5" id="swipe-gainers-container">
+            <!-- Dynamic mover cards (app.js) -->
+          </div>
+        </div>
+
+        <!-- Watchlist Preview (Short list) -->
+        <div>
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="font-bold text-white text-sm font-display tracking-wide flex items-center">
+              <i data-lucide="star" class="w-4 h-4 text-indigo-400 mr-1.5 fill-indigo-400/20"></i> Watchlist Preview
+            </h2>
+            <button onclick="switchTab('watchlist')" class="text-xs text-indigo-400 font-semibold hover:text-indigo-300">View All</button>
+          </div>
+          <div class="space-y-3" id="dashboard-watchlist-preview">
+            <!-- Dynamic watchlist rows (app.js) -->
+          </div>
+        </div>
+
+        <!-- Market Quick Tools / Promo -->
+        <div class="glass-panel p-4 rounded-2xl flex items-center justify-between border border-indigo-500/10">
+          <div class="space-y-1 pr-3">
+            <div class="font-bold text-white text-xs">Simulated Trading Enabled</div>
+            <p class="text-[10px] text-gray-400">Purchase shares of real-world companies using virtual cash balances.</p>
+          </div>
+          <button onclick="switchTab('portfolio')" class="flex-shrink-0 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 transition text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-600/30">
+            Open Portfolio
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN: SEARCH & EXPLORE -->
+      <section id="screen-search" class="flex-1 flex flex-col overflow-y-auto notch-padding px-4 pb-6 space-y-4 custom-scrollbar hidden">
+        <h2 class="text-xl font-bold font-display text-white mt-2">Explore Market</h2>
+        
+        <!-- Search bar input -->
+        <div class="relative flex items-center">
+          <i data-lucide="search" class="absolute left-4 text-gray-400 w-5 h-5"></i>
+          <input type="text" id="search-input" placeholder="Search stock tickers (AAPL, TSLA, BTC...)" class="w-full bg-[#111827] border border-gray-800 rounded-2xl py-3 pl-12 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition" />
+        </div>
+
+        <!-- Trending topics categories -->
+        <div class="flex space-x-2 overflow-x-auto no-scrollbar py-1">
+          <button class="flex-shrink-0 px-3.5 py-1.5 bg-gray-900 border border-gray-800 hover:border-gray-700 transition text-[11px] font-semibold rounded-full text-indigo-300" onclick="document.getElementById('search-input').value = 'Tech'; document.getElementById('search-input').dispatchEvent(new Event('input'))">Technology</button>
+          <button class="flex-shrink-0 px-3.5 py-1.5 bg-gray-900 border border-gray-800 hover:border-gray-700 transition text-[11px] font-semibold rounded-full text-emerald-300" onclick="document.getElementById('search-input').value = 'USD'; document.getElementById('search-input').dispatchEvent(new Event('input'))">Crypto</button>
+          <button class="flex-shrink-0 px-3.5 py-1.5 bg-gray-900 border border-gray-800 hover:border-gray-700 transition text-[11px] font-semibold rounded-full text-indigo-300" onclick="document.getElementById('search-input').value = 'ETF'; document.getElementById('search-input').dispatchEvent(new Event('input'))">Indices</button>
+        </div>
+
+        <!-- Search Results -->
+        <div class="space-y-3" id="search-results">
+          <!-- Dynamic query results (app.js) -->
+        </div>
+      </section>
+
+      <!-- SCREEN: PORTFOLIO -->
+      <section id="screen-portfolio" class="flex-1 flex flex-col overflow-y-auto notch-padding px-4 pb-6 space-y-5 custom-scrollbar hidden">
+        <h2 class="text-xl font-bold font-display text-white mt-2">Simulated Portfolio</h2>
+        
+        <!-- Summary Header -->
+        <div class="glass-panel p-5 rounded-3xl text-center space-y-1">
+          <span class="text-xs text-gray-400">Total Portfolio Value</span>
+          <div class="text-3xl font-extrabold text-white font-display" id="portfolio-total-val">$10,000.00</div>
+          <div class="text-sm font-semibold" id="portfolio-total-return">+$0.00 (0.00%)</div>
+        </div>
+
+        <!-- Portfolio breakdown / details -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-gray-900/60 border border-gray-800 p-4 rounded-2xl">
+            <span class="text-[10px] text-gray-400 uppercase font-semibold">Available Cash</span>
+            <div class="text-base font-bold text-white mt-0.5" id="portfolio-buying-power">$10,000.00</div>
+          </div>
+          <div class="bg-gray-900/60 border border-gray-800 p-4 rounded-2xl">
+            <span class="text-[10px] text-gray-400 uppercase font-semibold">Trading Status</span>
+            <div class="text-base font-bold text-emerald-400 mt-0.5 flex items-center">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+              Live Simulated
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Stock Assets Holdings -->
+        <div>
+          <h3 class="font-bold text-white text-sm font-display tracking-wide mb-3 flex items-center">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-400 mr-1.5"></i> Owned Assets
+          </h3>
+          <div class="space-y-3" id="portfolio-holdings-list">
+            <!-- Dynamic holding rows (app.js) -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: WATCHLIST -->
+      <section id="screen-watchlist" class="flex-1 flex flex-col overflow-y-auto notch-padding px-4 pb-6 space-y-4 custom-scrollbar hidden">
+        <div class="flex justify-between items-center mt-2">
+          <h2 class="text-xl font-bold font-display text-white">My Watchlist</h2>
+          <button onclick="switchTab('search')" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:border-gray-700 transition">
+            <i data-lucide="plus" class="w-4 h-4 text-gray-300"></i>
+          </button>
+        </div>
+        <div class="space-y-3" id="watchlist-items-list">
+          <!-- Dynamic watchlist items (app.js) -->
+        </div>
+      </section>
+
+      <!-- SCREEN: NEWS -->
+      <section id="screen-news" class="flex-1 flex flex-col overflow-y-auto notch-padding px-4 pb-6 space-y-4 custom-scrollbar hidden">
+        <h2 class="text-xl font-bold font-display text-white mt-2">Market Insights</h2>
+        <div class="space-y-4" id="news-articles-list">
+          <!-- Dynamic market news (app.js) -->
+        </div>
+      </section>
+
+      <!-- SCREEN: DETAILED STOCK VIEW -->
+      <section id="screen-detail" class="flex-1 flex flex-col overflow-y-auto notch-padding px-4 pb-6 space-y-4 custom-scrollbar hidden">
+        <!-- Navigation back header -->
+        <div class="flex items-center justify-between mt-2">
+          <button id="btn-back-detail" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:border-gray-700 transition">
+            <i data-lucide="arrow-left" class="w-5 h-5 text-gray-300"></i>
+          </button>
+          <div class="text-center">
+            <h3 class="font-extrabold font-display text-white text-base leading-none" id="detail-ticker">AAPL</h3>
+            <span class="text-[10px] text-gray-400" id="detail-company-name">Apple Inc.</span>
+          </div>
+          <button id="btn-watchlist-toggle" class="p-2 rounded-xl bg-gray-900 border border-gray-800 hover:border-gray-700 transition">
+            <i data-lucide="star" class="w-5 h-5 text-gray-300"></i>
+          </button>
+        </div>
+
+        <!-- Prices Display -->
+        <div class="flex justify-between items-end mt-2">
+          <div>
+            <div class="text-3xl font-extrabold text-white font-display" id="detail-price">$180.20</div>
+            <div class="flex items-center space-x-1.5 mt-0.5">
+              <span id="detail-change-percent" class="text-emerald-400 text-sm font-semibold">+1.30%</span>
+              <span class="text-[10px] text-gray-500">Live Tick</span>
+            </div>
+          </div>
+          <!-- Timeframe buttons -->
+          <div class="flex space-x-1 bg-gray-900/80 p-0.5 rounded-lg border border-gray-800">
+            <button class="timeframe-btn px-2.5 py-1 text-[10px] font-bold rounded-md text-gray-400" data-timeframe="1D">1D</button>
+            <button class="timeframe-btn px-2.5 py-1 text-[10px] font-bold rounded-md text-gray-400" data-timeframe="1W">1W</button>
+            <button class="timeframe-btn px-2.5 py-1 text-[10px] font-bold rounded-md bg-indigo-600 text-white" data-timeframe="1M">1M</button>
+            <button class="timeframe-btn px-2.5 py-1 text-[10px] font-bold rounded-md text-gray-400" data-timeframe="3M">3M</button>
+            <button class="timeframe-btn px-2.5 py-1 text-[10px] font-bold rounded-md text-gray-400" data-timeframe="1Y">1Y</button>
+          </div>
+        </div>
+
+        <!-- Chart Canvas -->
+        <div class="w-full h-48 bg-gray-900/30 rounded-2xl border border-gray-800/40 p-2 relative">
+          <canvas id="stock-detail-chart"></canvas>
+        </div>
+
+        <!-- Portfolio holding indicator inside detail -->
+        <div id="detail-holding-info"></div>
+
+        <!-- Quick trade buttons -->
+        <div class="grid grid-cols-2 gap-4">
+          <button id="btn-buy-stock" class="py-3.5 bg-emerald-600 hover:bg-emerald-500 transition text-white font-bold rounded-2xl text-sm shadow-md shadow-emerald-900/30">Buy</button>
+          <button id="btn-sell-stock" class="py-3.5 bg-red-600 hover:bg-red-500 transition text-white font-bold rounded-2xl text-sm shadow-md shadow-red-900/30">Sell</button>
+        </div>
+
+        <!-- Key Statistics -->
+        <div>
+          <h4 class="font-bold text-white text-xs font-display tracking-wider uppercase mb-2.5">Key Statistics</h4>
+          <div class="grid grid-cols-2 gap-y-3 gap-x-4 bg-gray-900/50 border border-gray-800 p-4 rounded-2xl text-xs">
+            <div class="flex justify-between border-b border-gray-800/80 pb-2">
+              <span class="text-gray-400">Open</span>
+              <span class="font-bold text-white" id="stat-open">$180.20</span>
+            </div>
+            <div class="flex justify-between border-b border-gray-800/80 pb-2">
+              <span class="text-gray-400">P/E Ratio</span>
+              <span class="font-bold text-white" id="stat-pe">28.4</span>
+            </div>
+            <div class="flex justify-between border-b border-gray-800/80 pb-2">
+              <span class="text-gray-400">High</span>
+              <span class="font-bold text-white" id="stat-high">$181.50</span>
+            </div>
+            <div class="flex justify-between border-b border-gray-800/80 pb-2">
+              <span class="text-gray-400">Market Cap</span>
+              <span class="font-bold text-white" id="stat-cap">2.85T</span>
+            </div>
+            <div class="flex justify-between pb-1">
+              <span class="text-gray-400">Low</span>
+              <span class="font-bold text-white" id="stat-low">$179.30</span>
+            </div>
+            <div class="flex justify-between pb-1">
+              <span class="text-gray-400">Volume</span>
+              <span class="font-bold text-white" id="stat-vol">52.4M</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Price Alerts Management -->
+        <div>
+          <h4 class="font-bold text-white text-xs font-display tracking-wider uppercase mb-2.5 flex items-center">
+            <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-indigo-400 mr-1.5"></i> Price Alerts
+          </h4>
+          <div class="bg-gray-900/50 border border-gray-800 p-4 rounded-2xl space-y-3">
+            <!-- Add Alert Form -->
+            <div class="flex items-center space-x-2">
+              <select id="alert-type-select" class="bg-gray-950 border border-gray-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 transition">
+                <option value="ABOVE">Goes Above ($)</option>
+                <option value="BELOW">Goes Below ($)</option>
+              </select>
+              <input type="number" id="alert-price-input" placeholder="Price" step="0.01" class="flex-1 bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition" />
+              <button id="btn-add-alert" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 transition text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-600/20">
+                Set
+              </button>
+            </div>
+            <!-- Active Alerts List -->
+            <div id="detail-alerts-list" class="space-y-2 max-h-28 overflow-y-auto custom-scrollbar">
+              <!-- Active alerts for this ticker render here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Context News -->
+        <div>
+          <h4 class="font-bold text-white text-xs font-display tracking-wider uppercase mb-2.5">Related Updates</h4>
+          <div class="space-y-3" id="detail-news-container">
+            <!-- Dynamic related articles (app.js) -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- GLASS NAV TAB BAR -->
+    <nav class="absolute bottom-0 left-0 right-0 h-18 glass-nav flex items-center justify-around px-2 z-50">
+      <!-- Tab: Dashboard -->
+      <button data-tab="dashboard" class="flex flex-col items-center justify-center space-y-1 w-12 text-indigo-400 transition">
+        <i data-lucide="layout-grid" class="w-5 h-5 stroke-indigo-400"></i>
+        <span class="text-[9px] font-bold">Home</span>
+      </button>
+      <!-- Tab: Search -->
+      <button data-tab="search" class="flex flex-col items-center justify-center space-y-1 w-12 text-gray-400 transition">
+        <i data-lucide="search" class="w-5 h-5"></i>
+        <span class="text-[9px] font-bold">Explore</span>
+      </button>
+      <!-- Tab: Portfolio -->
+      <button data-tab="portfolio" class="flex flex-col items-center justify-center space-y-1 w-12 text-gray-400 transition">
+        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+        <span class="text-[9px] font-bold">Portfolio</span>
+      </button>
+      <!-- Tab: Watchlist -->
+      <button data-tab="watchlist" class="flex flex-col items-center justify-center space-y-1 w-12 text-gray-400 transition">
+        <i data-lucide="star" class="w-5 h-5"></i>
+        <span class="text-[9px] font-bold">Favorites</span>
+      </button>
+      <!-- Tab: News -->
+      <button data-tab="news" class="flex flex-col items-center justify-center space-y-1 w-12 text-gray-400 transition">
+        <i data-lucide="newspaper" class="w-5 h-5"></i>
+        <span class="text-[9px] font-bold">News</span>
+      </button>
+    </nav>
+
+    <!-- FLOATING TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="absolute bottom-22 left-4 right-4 flex flex-col items-center space-y-2 z-50 pointer-events-none">
+      <!-- Dynamic toasts spawned here (app.js) -->
+    </div>
+
+    <!-- MODAL OVERLAY: TRADE BUY/SELL -->
+    <div id="trade-modal" class="absolute inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end justify-center hidden">
+      <div class="w-full bg-[#111827] border-t border-gray-800 rounded-t-3xl p-6 space-y-5 animate-slide-up">
+        
+        <!-- Header -->
+        <div class="flex justify-between items-center">
+          <h3 class="font-extrabold text-white text-lg font-display" id="trade-modal-title">BUY AAPL</h3>
+          <button id="modal-close-btn" class="p-1.5 rounded-full bg-gray-800 border border-gray-700 hover:border-gray-600 transition">
+            <i data-lucide="x" class="w-4 h-4 text-gray-300"></i>
+          </button>
+        </div>
+
+        <!-- Trade parameters -->
+        <div class="space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-gray-400">Current Share Price:</span>
+            <span class="font-bold text-white" id="trade-price-display">$180.20</span>
+          </div>
+
+          <!-- Quantity shares input -->
+          <div class="space-y-1.5">
+            <label for="trade-shares-input" class="text-xs text-gray-400 block" id="trade-cash-avail">Buying Power: $10,000.00</label>
+            <input type="number" id="trade-shares-input" placeholder="Number of shares" min="1" class="w-full bg-gray-900 border border-gray-800 rounded-xl py-3 px-4 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Total Calculation -->
+          <div class="flex justify-between items-center pt-2 border-t border-gray-800/80">
+            <span class="text-xs font-semibold text-indigo-300">Estimated Total:</span>
+            <span class="font-extrabold text-white text-lg" id="trade-total-cost">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Confirm Action Button -->
+        <button id="trade-execute-btn" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition">
+          Confirm Trade
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL OVERLAY: SETTINGS -->
+    <div id="settings-modal" class="absolute inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end justify-center hidden">
+      <div class="w-full bg-[#111827] border-t border-gray-800 rounded-t-3xl p-6 space-y-5">
+        <!-- Header -->
+        <div class="flex justify-between items-center">
+          <h3 class="font-extrabold text-white text-lg font-display">API Settings</h3>
+          <button id="settings-close-btn" class="p-1.5 rounded-full bg-gray-800 border border-gray-700 hover:border-gray-600 transition">
+            <i data-lucide="x" class="w-4 h-4 text-gray-300"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-xs text-gray-400 leading-relaxed">
+            StockPulse runs a background market simulator by default. To fetch **real-world stock data** directly from standard exchanges in real-time, get a free API Key from Twelve Data and paste it below.
+          </p>
+
+          <!-- Input for Twelve Data API Key -->
+          <div class="space-y-1.5">
+            <label for="twelvedata-key-input" class="text-xs text-gray-400 block font-semibold text-indigo-300">Twelve Data Free API Key</label>
+            <input type="text" id="twelvedata-key-input" placeholder="Enter API Key (e.g. 1a2b3c...)" class="w-full bg-gray-900 border border-gray-800 rounded-xl py-3 px-4 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition" />
+            <a href="https://twelvedata.com" target="_blank" class="text-[10px] text-indigo-400 hover:underline block pt-1">Get a free key at twelvedata.com ↗</a>
+          </div>
+        </div>
+
+        <button id="settings-save-btn" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition">
+          Save Settings
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
